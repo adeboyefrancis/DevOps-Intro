@@ -13,8 +13,8 @@ end
 
 # Vagrant Config using Digital Ocean Provider Plugin
 Vagrant.configure("2") do |config|
-  config.vm.define "quicknotes" do |node|
-    node.vm.hostname = "quicknotes"
+  config.vm.define "quicknotes_vm" do |node|
+    node.vm.hostname = "quicknotes_vm"
     node.vm.synced_folder ".", "/vagrant", disabled: true
     node.vm.network "forwarded_port", guest: 8080, host: 18080
 
@@ -31,7 +31,7 @@ Vagrant.configure("2") do |config|
       provider.token        = ENV['DIGITAL_OCEAN_TOKEN']
       provider.ssh_key_name = ENV['DO_SSH_KEY_NAME']
       provider.image        = "ubuntu-24-04-x64"
-      provider.region       = "sfo2"
+      provider.region       = "lon1"
       provider.size         = "s-1vcpu-1gb"
     end
 
