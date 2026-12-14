@@ -1,0 +1,13 @@
+[Unit]
+Description=QuickNotes API
+After=network-online.target
+
+[Service]
+ExecStart=/usr/local/bin/quicknotes
+Restart=on-failure
+User=quicknotes
+Environment=ADDR={{ listen_addr }}
+Environment=DATA_PATH=/var/lib/quicknotes/notes.json
+
+[Install]
+WantedBy=multi-user.target
