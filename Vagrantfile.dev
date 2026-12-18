@@ -1,0 +1,35 @@
+# -*- mode: ruby -*-
+# vi: set ft=ruby :
+
+GO_VERSION = "1.24.5"
+
+Vagrant.configure("2") do |config|
+  config.vm.define "quicknotesvm" do |node|
+    node.vm.hostname = "quicknotesvm"
+
+    node.vm.provider :docker do |d, override|
+      d.image = "rofrano/vagrant-provider:ubuntu"
+      d.name = "quicknotes_dev"
+      d.has_ssh = true
+      #d.ports = ["18081:8080"]
+      d.privileged = true
+      d.remains_running = true
+      d.create_args = ["--cgroupns=host"]
+      d.volumes = ["#{__dir__}/app:/opt/quicknotes:rw"]
+    end
+
+    node.vm.provision "shell", env: { "GO_VERSION" => GO_VERSION }, inline: <<-SHELL
+      set -euo pipefail
+      if /usr/local/go/bin/go version 2>/dev/null | grep -q "go${GO_VERSION}"; then
+        echo "Go ${GO_VERSION} already installed"; exit 0
+      fi
+      ARCH=$(dpkg --print-architecture)
+      curl -fsSL "https://go.dev/dl/go${GO_VERSION}.linux-${ARCH}.tar.gz" -o /tmp/go.tgz
+      rm -rf /usr/local/go
+      tar -C /usr/local -xzf /tmp/go.tgz
+      rm /tmp/go.tgz
+      echo 'export PATH=$PATH:/usr/local/go/bin' > /etc/profile.d/go.sh
+      /usr/local/go/bin/go version
+    SHELL
+  end
+end
