@@ -1,0 +1,13 @@
+- name: Install simple package test
+  hosts: quicknotes_vm
+  become: true
+
+  tasks:
+    - name: Package Installation
+      apt:
+        name:
+          - apache2
+          - nginx
+          - sysstat
+          - htop
+        state: latest
